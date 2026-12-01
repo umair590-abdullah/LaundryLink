@@ -1,0 +1,12 @@
+package com.laundrylink.bl.controller;
+
+import com.laundrylink.bl.model.*;import com.laundrylink.bl.report.*;import com.laundrylink.db.dao.AdminUseCaseDAO;import java.nio.file.*;import java.sql.Timestamp;import java.time.*;import java.util.*;
+/** Information Expert controller for admin report preview and export. */
+public class ReportController {
+ public enum ReportFormat { PDF, CSV, EXCEL }
+ private final AdminUseCaseDAO dao=new AdminUseCaseDAO();private final EnumMap<ReportFormat,ReportExporter> exporters=new EnumMap<>(ReportFormat.class);
+ public ReportController(){exporters.put(ReportFormat.PDF,new PDFExporter());exporters.put(ReportFormat.CSV,new CSVExporter());exporters.put(ReportFormat.EXCEL,new ExcelExporter());}
+ private Admin admin(){User u=AppSession.getInstance().getCurrentUser();if(u==null||u.getRole()!=Role.ADMIN)throw new SecurityException("Administrator access is required.");return (Admin)u;}
+ public List<Map<String,Object>> preview(String type,LocalDate from,LocalDate to,String status){admin();if(from==null||to==null||to.isBefore(from))throw new IllegalArgumentException("Choose a valid date range.");if(to.isAfter(from.plusMonths(12)))throw new IllegalArgumentException("Please narrow the date range to 12 months or less.");List<Map<String,Object>> rows=dao.report(type,Timestamp.valueOf(from.atStartOfDay()),Timestamp.valueOf(to.plusDays(1).atStartOfDay().minusNanos(1)),status);if(rows.size()>5000)throw new IllegalArgumentException("Please narrow the date range; reports are limited to 5,000 rows.");return rows;}
+ public Path export(String type,LocalDate from,LocalDate to,String status,ReportFormat format){Admin a=admin();List<Map<String,Object>> rows=preview(type,from,to,status);if(rows.isEmpty())throw new IllegalArgumentException("No records found; there is nothing to export.");PerformanceReport report=new PerformanceReport(0,type,from.atStartOfDay(),to.plusDays(1).atStartOfDay().minusNanos(1),format.name(),LocalDateTime.now(),null,a);report.setRows(rows);Path folder=Path.of("reports");try{Files.createDirectories(folder);Path file=folder.resolve(type.toLowerCase().replace(' ','_')+"_"+LocalDate.now()+"."+(format==ReportFormat.EXCEL?"xlsx":format.name().toLowerCase()));exporters.get(format).exportReport(report,file);dao.saveReport(a.getId(),type,Timestamp.valueOf(report.getStartDate()),Timestamp.valueOf(report.getEndDate()),format.name(),file.toString());return file.toAbsolutePath();}catch(java.io.IOException e){throw new IllegalStateException("Could not create the reports folder.",e);}}
+}

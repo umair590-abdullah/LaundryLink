@@ -1,0 +1,10 @@
+Report,"Daily Orders"
+id,customer,order_status,total_amount,order_date
+"1","Ali Khan","Completed","450.00","2026-11-21T14:35:24"
+"2","Ali Khan","Completed","400.00","2026-11-21T15:35:24"
+"8","Umair","Completed","2100.00","2026-11-21T16:44:59"
+"9","Umair","Completed","300.00","2026-11-21T16:46:46"
+"12","Umair","Cancelled","900.00","2026-11-28T20:46:51"
+"13","Umair","Ready","600.00","2026-11-28T20:55:22"
+"10","Umair","Cancelled","1200.00","2026-11-22T11:03:15"
+"11","Umair","Completed","900.00","2026-11-22T11:07:03"

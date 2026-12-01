@@ -1,0 +1,5 @@
+package com.laundrylink.bl.controller;
+
+import com.laundrylink.bl.model.*;import com.laundrylink.db.dao.AdminUseCaseDAO;import java.util.*;
+/** Admin-only customer search and profile controller. */
+public class CustomerRecordsController {private final AdminUseCaseDAO dao=new AdminUseCaseDAO();private Admin admin(){User u=AppSession.getInstance().getCurrentUser();if(u==null||u.getRole()!=Role.ADMIN)throw new SecurityException("Administrator access is required.");return (Admin)u;}public List<Map<String,Object>> search(String text){admin();return dao.customers(text==null?"":text.trim());}public List<Map<String,Object>> history(int id){admin();return dao.history(id);}public String lock(int id){return dao.lockCustomer(id,admin().getId()+"");}public void save(int id,String name,String email,String phone){dao.saveCustomer(id,name,email,phone,admin().getId());}public void unlock(int id){dao.unlockCustomer(id,admin().getId()+"");}public void deactivate(int id){dao.deactivateCustomer(id,admin().getId());}}
